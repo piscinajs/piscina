@@ -463,6 +463,11 @@ This class extends [`EventEmitter`][] from Node.js.
     immediately are returned to the front of the queue instead of the back.
     This avoids head-of-line blocking under sustained load (especially with a
     single worker). Defaults to `false`.
+  - `recycleWorkerOnSerializationError`: (`boolean`) When `true`, a Worker whose
+    task result or thrown error cannot be cloned is replaced after the task rejects
+    with a `SerializationError`. Use it for Workers that keep state between tasks.
+    Other tasks running on that Worker are rejected. Defaults to `false`, which
+    keeps the Worker running.
 
 Use caution when setting resource limits. Setting limits that are too low may
 result in the `Piscina` worker threads being unusable.

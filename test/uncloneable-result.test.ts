@@ -55,3 +55,24 @@ test('a task whose error cannot be cloned rejects without taking down its worker
   assert.strictEqual(destroyedWorkers, 0);
   await pool.destroy();
 });
+
+test('recycleWorkerOnSerializationError replaces the worker after a result cannot be cloned', async () => {
+  const pool = new Piscina({
+    filename: resolve(__dirname, 'fixtures/eval.js'),
+    minThreads: 1,
+    maxThreads: 1,
+    recycleWorkerOnSerializationError: true
+  });
+  let destroyedWorkers = 0;
+  pool.on('workerDestroy', () => { destroyedWorkers++; });
+
+  await pool.run('0');
+  const { threadId } = pool.threads[0];
+
+  await assert.rejects(pool.run('({ f () {} })'), { name: 'SerializationError' });
+
+  assert.strictEqual(await pool.run('42'), 42);
+  assert.strictEqual(destroyedWorkers, 1);
+  assert.notStrictEqual(pool.threads[0].threadId, threadId);
+  await pool.destroy();
+});
