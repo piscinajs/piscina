@@ -35,7 +35,7 @@ An example of a custom task queue that uses a shuffled priority queue
 is available in [`examples/task-queue`](https://github.com/piscinajs/piscina/tree/current/examples/task-queue);
 
 The special symbol `Piscina.queueOptionsSymbol` may be set as a property
-on tasks submitted to `run()` or `runTask()` as a way of passing additional
+on tasks submitted to `run()` as a way of passing additional
 options on to the custom `TaskQueue` implementation. (Note that because the
 queue options are set as a property on the task, tasks with queue
 options cannot be submitted as JavaScript primitives).
@@ -87,7 +87,7 @@ const piscina = new Piscina({
 // Submit tasks to the pool
 for (let i = 0; i < 10; i++) {
   piscina
-    .runTask({ data: i })
+    .run({ data: i })
     .then((result) => {
       console.log(result);
     })
@@ -112,7 +112,7 @@ const piscina = new Piscina({
 // Submit tasks to the pool
 for (let i = 0; i < 10; i++) {
   piscina
-    .runTask({ data: i })
+    .run({ data: i })
     .then((result) => {
       console.log(result);
     })
