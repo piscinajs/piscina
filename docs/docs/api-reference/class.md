@@ -27,7 +27,9 @@ This class extends [`EventEmitter`](https://nodejs.org/api/events.html) from Nod
     function. The default is `'default'`, indicating the default export of the
     worker module.
   - `minThreads`: (`number`) Sets the minimum number of threads that are always
-    running for this thread pool. The default is the number provided by [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism).
+    running for this thread pool. The default is half of the number provided by
+    [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism)
+    (rounded down, and at least `1`).
   - `maxThreads`: (`number`) Sets the maximum number of threads that are
     running for this thread pool. The default is the number provided by [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism) \* 1.5.
   - `idleTimeout`: (`number`) A timeout in milliseconds that specifies how long
@@ -45,7 +47,7 @@ This class extends [`EventEmitter`](https://nodejs.org/api/events.html) from Nod
     a given time. By default, there is no limit. The special value `'auto'`
     may be used to have Piscina calculate the maximum as the square of `maxThreads`.
     When `'auto'` is used, the calculated `maxQueue` value may be found by checking
-    the [`options.maxQueue`](#property-options-readonly) property.
+    the [`options.maxQueue`](./property.md#property-options-readonly) property.
   - `concurrentTasksPerWorker`: (`number`) Specifies how many tasks can share
     a single Worker thread simultaneously. The default is `1`. This generally
     only makes sense to specify if there is some kind of asynchronous component
@@ -87,7 +89,7 @@ This class extends [`EventEmitter`](https://nodejs.org/api/events.html) from Nod
     will be cloned for each pooled worker.
   - `taskQueue`: (`TaskQueue`) By default, Piscina uses a first-in-first-out
     queue for submitted tasks. The `taskQueue` option can be used to provide an
-    alternative implementation. See [Custom Task Queues](https://github.com/piscinajs/piscina#custom_task_queues) for additional detail.
+    alternative implementation. See [Custom Task Queues](../advanced-topics/custom-task-queues.mdx) for additional detail.
   - `niceIncrement`: (`number`) An optional value that decreases priority for
     the individual threads, i.e. the higher the value, the lower the priority
     of the Worker threads. This value is used on Unix/Windows and requires the
@@ -282,7 +284,7 @@ const piscina = new Piscina({
 });
 
 piscina
-  .runTask({ filename: 'worker.js', name: 'default' })
+  .run({}, { filename: 'worker.js', name: 'default' })
   .then((result) => console.log(result))
   .catch((err) => console.error(err));
 ```
@@ -324,7 +326,7 @@ const piscina = new Piscina({
 });
 
 piscina
-  .runTask({ filename: 'worker.js', name: 'default' })
+  .run({}, { filename: 'worker.js', name: 'default' })
   .then((result) => console.log(result))
   .catch((err) => console.error(err));
 ```
