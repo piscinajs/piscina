@@ -1012,6 +1012,10 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
       return Promise.reject(
         Errors.ValidationError('signal argument must be an object'));
     }
+    if (signal != null && typeof signal.addEventListener !== 'function') {
+      return Promise.reject(
+        Errors.ValidationError('signal argument must be an AbortSignal'));
+    }
 
     return this.#pool.runTask(task, { transferList, filename, name, signal });
   }

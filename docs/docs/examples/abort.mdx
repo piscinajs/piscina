@@ -42,7 +42,7 @@ export default async ({ a, b }: OperationInput): Promise<number> => {
 };
 ```
 
-Tasks can be canceled using an `AbortController` or an `EventEmitter`.
+Tasks can be canceled using an `AbortController`.
 
 ## Using AbortController
 
@@ -107,125 +107,6 @@ const piscina = new Piscina({
 </TabItem>
 </Tabs>
 
-## Using EventEmitter
-
-The `EventEmitter` instance is passed as the signal option to the `piscina.run` method.
-
-<Tabs>
-<TabItem value="Javascript">
-```js
-'use strict';
-
-const Piscina = require('../..');
-const EventEmitter = require('events');
-const { resolve } = require('path');
-
-const piscina = new Piscina({
-  filename: resolve(__dirname, 'worker.js')
-});
-
-(async function () {
-  const ee = new EventEmitter();
-  try {
-    const task = piscina.run({ a: 4, b: 6 }, { signal: ee });
-    ee.emit('abort');
-    await task;
-  } catch (err) {
-    console.log('The task was cancelled');
-  }
-})();
-```
-</TabItem>
-<TabItem value="Typescript">
-
-```js
-import Piscina from 'piscina';
-import { resolve } from 'path';
-import { filename } from './worker.js';
-import { EventEmitter } from 'events';
-
-const piscina = new Piscina({
-  filename: resolve(__dirname, './workerWrapper.js'),
-  workerData: { fullpath: filename }
-});
-
-(async function () {
-  const ee = new EventEmitter();
-  try {
-    const task = piscina.run({ a: 4, b: 6 }, { signal: ee });
-    ee.emit('abort');
-    await task;
-  } catch (err) {
-    console.log('The task was cancelled');
-  }
-})();
-```
-<WorkerWrapperComponent />
-</TabItem>
-</Tabs>
-
-## Using a Timer with EventEmitter
-
-<Tabs>
-<TabItem value="Javascript">
-```js
-'use strict';
-
-const Piscina = require('../..');
-const EventEmitter = require('events');
-const { resolve } = require('path');
-
-const piscina = new Piscina({
-  filename: resolve(__dirname, 'worker.js')
-});
-
-(async function () {
-  const ee = new EventEmitter();
-  // Use a timer to limit task processing length
-  const t = setTimeout(() => ee.emit('abort'), 500);
-  try {
-    await piscina.run({ a: 4, b: 6 }, { signal: ee });
-  } catch (err) {
-    console.log('The task timed out');
-  } finally {
-    // Clear the timeout in a finally to make sure
-    // it is definitely cleared.
-    clearTimeout(t);
-  }
-})();
-```
-</TabItem>
-<TabItem value="Typescript">
-```js tab={"label":"Typescript","span":2}
-import Piscina from 'piscina';
-import { resolve } from 'path';
-import { filename } from './worker.js';
-import { EventEmitter } from 'events';
-
-const piscina = new Piscina({
-  filename: resolve(__dirname, './workerWrapper.js'),
-  workerData: { fullpath: filename }
-});
-
-(async function () {
-  const ee = new EventEmitter();
-  // Use a timer to limit task processing length
-  const t = setTimeout(() => ee.emit('abort'), 500);
-  try {
-    await piscina.run({ a: 4, b: 6 }, { signal: ee });
-  } catch (err) {
-    console.log('The task timed out');
-  } finally {
-    // Clear the timeout in a finally to make sure
-    // it is definitely cleared.
-    clearTimeout(t);
-  }
-})();
-```
-<WorkerWrapperComponent />
-</TabItem>
-</Tabs>
-
 ## Using a Timer with AbortController
 
 <Tabs>
@@ -265,7 +146,6 @@ const piscina = new Piscina({
 import Piscina from 'piscina';
 import { resolve } from 'path';
 import { filename } from './worker.js';
-import { EventEmitter } from 'events';
 
 const piscina = new Piscina({
   filename: resolve(__dirname, './workerWrapper.js'),

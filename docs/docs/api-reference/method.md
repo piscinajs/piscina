@@ -18,9 +18,7 @@ Schedules a task to be run on a Worker thread.
   * `name`: Optionally overrides the exported worker function used for the task.
   * `signal`: An `AbortSignal` instance. If passed, this can be used to
     cancel a task. If the task is already running, the corresponding `Worker`
-    thread will be stopped.
-    (More generally, any `EventEmitter` or `EventTarget` that emits `'abort'`
-    events can be passed here.) Abortable tasks cannot share threads regardless
+    thread will be stopped. Abortable tasks cannot share threads regardless
     of the `concurrentTasksPerWorker` options.
 
 This returns a `Promise` for the return value of the (async) function call
