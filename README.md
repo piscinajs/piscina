@@ -392,7 +392,9 @@ This class extends [`EventEmitter`][] from Node.js.
     function. The default is `'default'`, indicating the default export of the
     worker module.
   - `minThreads`: (`number`) Sets the minimum number of threads that are always
-    running for this thread pool. The default is the number provided by [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism).
+    running for this thread pool. The default is half of the number provided by
+    [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism)
+    (rounded down, and at least `1`).
   - `maxThreads`: (`number`) Sets the maximum number of threads that are
     running for this thread pool. The default is the number provided by [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism) \* 1.5.
   - `idleTimeout`: (`number`) A timeout in milliseconds that specifies how long
