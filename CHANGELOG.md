@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.4.0](https://github.com/piscinajs/piscina/compare/v5.3.0...v5.4.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* for consumers that call Object.prototype methods
+directly on pool.options (e.g. pool.options.hasOwnProperty(...)).
+
+* fix: use sanitized options for resourceLimits validation
+
+* fix: sanitize run/close options with withNullPrototype
+
+Use the existing withNullPrototype helper instead of getOwn; address feedback from @metcoder95
+
+* fix: avoid re-linking Object.prototype in Piscina constructor
+
+(cherry picked from commit bebbda255c2981cecddd36b171b94be2fd41c9a6)
+
+### Bug Fixes
+
+* **backport:** don't run tasks rejected with NoTaskQueueAvailable ([#1221](https://github.com/piscinajs/piscina/issues/1221)) ([ba3b361](https://github.com/piscinajs/piscina/commit/ba3b361a551f376c88d7d5e39401d04eb49aaefa))
+* keep FixedQueue tasks reachable after a removal empties the head buffer ([#1260](https://github.com/piscinajs/piscina/issues/1260)) ([a071bbe](https://github.com/piscinajs/piscina/commit/a071bbe30cf80ffbce1283d8a882efd3e53a7d51))
+* keep replacing crashed workers after aborting a task on a starting worker ([#1245](https://github.com/piscinajs/piscina/issues/1245)) ([#1249](https://github.com/piscinajs/piscina/issues/1249)) ([d3eb2ae](https://github.com/piscinajs/piscina/commit/d3eb2aea5c713f226ddf75aa173ad2d9507a91d7))
+* keep tasks with an AbortSignal in FIFO order with stricterFIFO ([#1194](https://github.com/piscinajs/piscina/issues/1194)) ([70b39ac](https://github.com/piscinajs/piscina/commit/70b39ac48d91c5b895bfd02b5d4777bf2985f169))
+* lockfile ([5bbe974](https://github.com/piscinajs/piscina/commit/5bbe974287dc5ba5e9feffed5d294cb11d785384))
+* make close() wait for every running task ([#1219](https://github.com/piscinajs/piscina/issues/1219)) ([091369b](https://github.com/piscinajs/piscina/commit/091369bc0a1bb1d6f6ec9881b8d797eabf6ac3e3))
+* **revert:** 1249 ([#1251](https://github.com/piscinajs/piscina/issues/1251)) ([99a8599](https://github.com/piscinajs/piscina/commit/99a8599ca9f030a858fb748fec938cb3694d85e1))
+* stop close() spinning when a worker goes away ([#1236](https://github.com/piscinajs/piscina/issues/1236)) ([#1243](https://github.com/piscinajs/piscina/issues/1243)) ([6b3a75b](https://github.com/piscinajs/piscina/commit/6b3a75b8989d6a48de228d30842230a8e4fd5be3))
+
+
+* Merge commit from fork ([2f69f67](https://github.com/piscinajs/piscina/commit/2f69f67159a0e48b38fd61fa4a91c2fdc19fff72))
+
 ### [5.3.2](https://github.com/piscinajs/piscina/compare/v5.3.0...v5.3.2) (2026-08-28)
 
 
