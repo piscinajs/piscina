@@ -2,6 +2,53 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.0.0-rc.6](https://github.com/piscinajs/piscina/compare/v6.0.0-rc.2...v6.0.0-rc.6) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* replace histograms with diagnostics_channel task and pool events (#1200) (#1227)
+* for consumers that call Object.prototype methods
+directly on pool.options (e.g. pool.options.hasOwnProperty(...)).
+
+* fix: use sanitized options for resourceLimits validation
+
+* fix: sanitize run/close options with withNullPrototype
+
+Use the existing withNullPrototype helper instead of getOwn; address feedback from @metcoder95
+
+* fix: avoid re-linking Object.prototype in Piscina constructor
+
+(cherry picked from commit bebbda255c2981cecddd36b171b94be2fd41c9a6)
+* enable stricter FIFO by default (#1114)
+* baseline preparations (#1062) (#1108)
+
+### Features
+
+* add stricterFIFO option for queue fairness ([#1112](https://github.com/piscinajs/piscina/issues/1112)) ([f7f058e](https://github.com/piscinajs/piscina/commit/f7f058e0703605bb344c9f287e11befc815035b5))
+* baseline preparations ([#1062](https://github.com/piscinajs/piscina/issues/1062)) ([#1108](https://github.com/piscinajs/piscina/issues/1108)) ([f290ec8](https://github.com/piscinajs/piscina/commit/f290ec8c4d93cb7341d7093ed857ecb4db1ffc58))
+* enable stricter FIFO by default ([#1114](https://github.com/piscinajs/piscina/issues/1114)) ([af6bb3e](https://github.com/piscinajs/piscina/commit/af6bb3eb771fc990aef4d0d18740812108e13105))
+* replace histograms with diagnostics_channel task and pool events ([#1200](https://github.com/piscinajs/piscina/issues/1200)) ([#1227](https://github.com/piscinajs/piscina/issues/1227)) ([bdf078b](https://github.com/piscinajs/piscina/commit/bdf078b44a2cad8c77ac2849eef22c47118cf0b7))
+
+
+### Bug Fixes
+
+* don't run tasks rejected with NoTaskQueueAvailable ([#1218](https://github.com/piscinajs/piscina/issues/1218)) ([61db12b](https://github.com/piscinajs/piscina/commit/61db12b4e614938fe42b491da2b117f64d8fe48d))
+* enforce maxQueue for tasks submitted with an AbortSignal ([#1239](https://github.com/piscinajs/piscina/issues/1239)) ([42c99fb](https://github.com/piscinajs/piscina/commit/42c99fb54d4338a181ebdf5b2af63d9f078ce6e2))
+* keep FixedQueue tasks reachable after a removal empties the head buffer ([#1261](https://github.com/piscinajs/piscina/issues/1261)) ([c55e83a](https://github.com/piscinajs/piscina/commit/c55e83a060b0fcbc603b71a5489a4b68d0de8698))
+* keep tasks with an AbortSignal in FIFO order with stricterFIFO ([#1193](https://github.com/piscinajs/piscina/issues/1193)) ([ff2227d](https://github.com/piscinajs/piscina/commit/ff2227d4c1b7a3ddf493fe0f832c8c19ab420f9c))
+* let close() finish when the last queued task is aborted ([#1250](https://github.com/piscinajs/piscina/issues/1250)) ([33865a1](https://github.com/piscinajs/piscina/commit/33865a19cfdbac9a1fe17ff8413ea17f970909bc))
+* make close() wait for every running task ([#1220](https://github.com/piscinajs/piscina/issues/1220)) ([17be483](https://github.com/piscinajs/piscina/commit/17be483eeb26d92db9d04f07585e1ce5c4a1fdde))
+* reject a task whose result can't be cloned instead of crashing its worker ([#1259](https://github.com/piscinajs/piscina/issues/1259)) ([#1267](https://github.com/piscinajs/piscina/issues/1267)) ([db9b91a](https://github.com/piscinajs/piscina/commit/db9b91aabd4ca3d5d10f45c496dac9b6afc98bb6))
+* reject run() after the pool has been closed or destroyed ([#1252](https://github.com/piscinajs/piscina/issues/1252)) ([080713d](https://github.com/piscinajs/piscina/commit/080713dcab2d1f0355c31e4de0885cf0392bfac7))
+* release abort listeners of tasks that are refused or aborted while queued ([#1256](https://github.com/piscinajs/piscina/issues/1256)) ([be35b8e](https://github.com/piscinajs/piscina/commit/be35b8efecb233bd84a988ad1b15c953e559cccd))
+* start workers for queued tasks after a worker is removed ([#1240](https://github.com/piscinajs/piscina/issues/1240)) ([89123fc](https://github.com/piscinajs/piscina/commit/89123fcf8654c0bbdd75e1612c4739b64c9842a5))
+* stop close() spinning when a worker goes away ([#1237](https://github.com/piscinajs/piscina/issues/1237)) ([a6cf66a](https://github.com/piscinajs/piscina/commit/a6cf66a7ce9f99516b51b20846f44cb17db52556))
+* stop counting tasks that never ran in run time and the queue ([#1238](https://github.com/piscinajs/piscina/issues/1238)) ([fa83d23](https://github.com/piscinajs/piscina/commit/fa83d231b7b1f07e1947f705c607509acd41b13b))
+
+
+* Merge commit from fork ([5be7bbb](https://github.com/piscinajs/piscina/commit/5be7bbb19e3787bb698862cd516121a578d690f7))
+
 ## [6.0.0-rc.5](https://github.com/piscinajs/piscina/compare/v6.0.0-rc.2...v6.0.0-rc.5) (2026-08-28)
 
 
