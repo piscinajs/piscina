@@ -102,6 +102,11 @@ This class extends [`EventEmitter`](https://nodejs.org/api/events.html) from Nod
     all Node.js versions higher than 14.6.0).
   - `closeTimeout`: (`number`) An optional time (in milliseconds) to wait for the pool to
     complete all in-flight tasks when `close()` is called. The default is `30000`
+  - `recycleWorkerOnSerializationError`: (`boolean`) When `true`, a Worker whose
+    task result or thrown error cannot be cloned is replaced after the task rejects
+    with a `SerializationError`. Use it for Workers that keep state between tasks.
+    Other tasks running on that Worker are rejected. The default is `false`, which
+    keeps the Worker running.
   - `loadBalancer`: ([`PiscinaLoadBalancer`](#piscinaloadbalancer)) By default, Piscina uses a least-busy algorithm. The `loadBalancer`
     option can be used to provide an alternative implementation. See [Custom Load Balancers](../advanced-topics/loadbalancer.mdx) for additional detail.
   - `stricterFIFO`: (`boolean`) When `true`, tasks that cannot be dispatched
