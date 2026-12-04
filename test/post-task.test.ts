@@ -1,5 +1,6 @@
 import * as assert from 'node:assert/strict';
 import { test, TestContext } from 'node:test';
+import { EventEmitter } from 'node:events';
 import { MessageChannel } from 'node:worker_threads';
 import { resolve } from 'node:path';
 
@@ -76,6 +77,26 @@ test('postTask() validates abortSignal', () => {
 
   assert.rejects(pool.run('0', { signal: 42 as any }),
     /signal argument must be an object/);
+});
+
+test('postTask() rejects a signal that is not an AbortSignal', async () => {
+  const pool = new Piscina({
+    filename: resolve(__dirname, 'fixtures/eval.js')
+  });
+
+  // EventEmitter-based signals are no longer supported. run() must still
+  // return a rejected Promise instead of throwing synchronously.
+  let ret : Promise<unknown> | undefined;
+  assert.doesNotThrow(() => {
+    ret = pool.run('0', { signal: new EventEmitter() as any });
+  });
+  await assert.rejects(ret!, {
+    name: 'ValidationError',
+    message: 'signal argument must be an AbortSignal'
+  });
+  assert.strictEqual(pool.queueSize, 0);
+
+  await pool.destroy();
 });
 
 test('Piscina exposes/emits drain/needsDrain to true when capacity is exceeded', async (t: TestContext) => {

@@ -177,8 +177,7 @@ const piscina = new Piscina({
 
 ### Cancelable Tasks
 
-Submitted tasks may be canceled using either an `AbortController` or
-an `EventEmitter`:
+Submitted tasks may be canceled using an `AbortController`:
 
 ```js
 "use strict";
@@ -196,32 +195,6 @@ const piscina = new Piscina({
     const { signal } = abortController;
     const task = piscina.run({ a: 4, b: 6 }, { signal });
     abortController.abort();
-    await task;
-  } catch (err) {
-    console.log("The task was canceled");
-  }
-})();
-```
-
-Alternatively, any `EventEmitter` that emits an `'abort'` event
-may be used as an abort controller:
-
-```js
-"use strict";
-
-const Piscina = require("piscina");
-const EventEmitter = require("events");
-const { resolve } = require("path");
-
-const piscina = new Piscina({
-  filename: resolve(__dirname, "worker.js"),
-});
-
-(async function () {
-  const ee = new EventEmitter();
-  try {
-    const task = piscina.run({ a: 4, b: 6 }, { signal: ee });
-    ee.emit("abort");
     await task;
   } catch (err) {
     console.log("The task was canceled");
@@ -485,9 +458,7 @@ Schedules a task to be run on a Worker thread.
   - `name`: Optionally overrides the exported worker function used for the task.
   - `signal`: An [`AbortSignal`][] instance. If passed, this can be used to
     cancel a task. If the task is already running, the corresponding `Worker`
-    thread will be stopped.
-    (More generally, any `EventEmitter` or `EventTarget` that emits `'abort'`
-    events can be passed here.) Abortable tasks cannot share threads regardless
+    thread will be stopped. Abortable tasks cannot share threads regardless
     of the `concurrentTasksPerWorker` options.
 
 This returns a `Promise` for the return value of the (async) function call
