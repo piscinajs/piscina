@@ -151,6 +151,12 @@ test('trackUnmanagedFds must be a boolean', () => {
   }) as any), /options.trackUnmanagedFds must be a boolean/);
 });
 
+test('recycleWorkerOnSerializationError must be a boolean', () => {
+  assert.throws(() => new Piscina(({
+    recycleWorkerOnSerializationError: 1
+  }) as any), /options.recycleWorkerOnSerializationError must be a boolean/);
+});
+
 test('execArgv is not tampered', async () => {
   (Object.prototype as any).execArgv = ['--not-a-real-flag']
 

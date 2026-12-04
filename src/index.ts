@@ -84,6 +84,7 @@ interface Options {
   trackUnmanagedFds? : boolean,
   closeTimeout?: number,
   stricterFIFO?: boolean,
+  recycleWorkerOnSerializationError?: boolean,
   loadBalancer?: PiscinaLoadBalancer,
 }
 
@@ -100,6 +101,7 @@ interface FilledOptions extends Options {
   niceIncrement : number,
   closeTimeout : number,
   stricterFIFO : boolean,
+  recycleWorkerOnSerializationError : boolean,
 }
 
 interface RunOptions<Func = string> {
@@ -133,7 +135,8 @@ const kDefaultOptions : FilledOptions = {
   niceIncrement: 0,
   trackUnmanagedFds: true,
   closeTimeout: 30000,
-  stricterFIFO: true
+  stricterFIFO: true,
+  recycleWorkerOnSerializationError: false
 };
 
 const kDefaultRunOptions : FilledRunOptions = {
@@ -311,7 +314,12 @@ class ThreadPool {
       // remove the `TaskInfo` associated with the Worker, which marks it as
       // free again.
       const taskInfo = workerInfo.popTask(taskId);
-      this.workers.taskDone(workerInfo);
+      const recycle = message.serializationFailed === true &&
+        this.options.recycleWorkerOnSerializationError;
+      // A Worker being recycled must not be handed its next task.
+      if (!recycle) {
+        this.workers.taskDone(workerInfo);
+      }
 
       
       if (taskInfo == null) { /* c8 ignore next */
@@ -320,7 +328,16 @@ class ThreadPool {
         this.publicInterface.emit('error', err);
       } else {
         taskInfo.workerStartedAt = workerStartedAt;
-        taskInfo.done(message.error, result);
+        // Wrap here: a PiscinaError's name and code don't survive postMessage().
+        const error = message.serializationFailed === true
+          ? Errors.Serialization(message.error)
+          : message.error;
+        taskInfo.done(error, result);
+      }
+
+      if (recycle) {
+        this._removeWorker(workerInfo, () => Errors.Serialization(message.error));
+        this._ensureMinimumWorkers();
       }
 
       this._processPendingMessages();
@@ -979,6 +996,10 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
     }
     if (opts.stricterFIFO !== undefined && (typeof opts.stricterFIFO !== 'boolean')) {
       throw new TypeError('options.stricterFIFO must be a boolean');
+    }
+    if (opts.recycleWorkerOnSerializationError !== undefined &&
+        typeof opts.recycleWorkerOnSerializationError !== 'boolean') {
+      throw Errors.ValidationError('options.recycleWorkerOnSerializationError must be a boolean');
     }
 
     this.#pool = new ThreadPool(this, opts);
