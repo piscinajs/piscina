@@ -57,6 +57,7 @@ import {
   promiseResolvers
 } from './common';
 const cpuParallelism : number = getAvailableParallelism();
+const kMaxTimerDelay = 2 ** 31 - 1;
 
 function noop () : void {}
 
@@ -740,6 +741,11 @@ class ThreadPool {
     });
 
     const throwOnTimeOut = async (timeout: number) => {
+      // Timers turn a delay above 2 ** 31 - 1 ms (such as Infinity) into
+      // 1 ms, so wait for the pool with no deadline in that case.
+      if (timeout > kMaxTimerDelay) {
+        return new Promise<never>(noop);
+      }
       await sleep(timeout, null, { ref: false });
       throw Errors.CloseTimeout();
     };

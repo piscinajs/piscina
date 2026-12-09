@@ -101,7 +101,8 @@ This class extends [`EventEmitter`](https://nodejs.org/api/events.html) from Nod
     Defaults to `true`. (This option is only supported on Node.js 12.19+ and
     all Node.js versions higher than 14.6.0).
   - `closeTimeout`: (`number`) An optional time (in milliseconds) to wait for the pool to
-    complete all in-flight tasks when `close()` is called. The default is `30000`
+    complete all in-flight tasks when `close()` is called. The default is `30000`.
+    Use `Infinity` to wait with no time limit.
   - `recordTiming`: (`boolean`) By default, run and wait time will be recorded
     for the pool. To disable, set to `false`.
   - `workerHistogram`: (`boolean`) By default `false`. It will hint the Worker pool to record statistics for each individual Worker
