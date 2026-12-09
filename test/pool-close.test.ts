@@ -100,6 +100,18 @@ test('waits for every running task, not only the first one to finish', async () 
   await assert.doesNotReject(long, 'complete running task');
 });
 
+test('closeTimeout: Infinity waits for running tasks', async () => {
+  const pool = new Piscina({ filename: resolve(__dirname, 'fixtures/sleep.js'), maxThreads: 1, closeTimeout: Infinity });
+  const errors: unknown[] = [];
+  pool.on('error', (err) => errors.push(err));
+
+  const task = pool.run({ time: 100 });
+  await pool.close();
+
+  await assert.doesNotReject(task, 'complete running task');
+  assert.deepStrictEqual(errors, []);
+});
+
 test('does not wait for the close timeout when the last running task\'s worker goes away', async () => {
   const pool = new Piscina({ filename: resolve(__dirname, 'fixtures/sleep.js'), minThreads: 2, maxThreads: 2, closeTimeout: 2000 });
   const errors: Error[] = [];
