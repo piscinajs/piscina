@@ -27,3 +27,5 @@ All errors thrown by `Piscina` follows are child of `PiscinaError` parent class.
 | PISCINA_ERR_NO_TASK_QUEUE_AVAILABLE | Task queue has been disabled and workers are at full capacity. Listen to `drain` and `needsDrain` events to continue submitting tasks |
 | PISCINA_ERR_CLOSE_TIMEOUT           | Pool has exceeded timeout for closing up. Pool will be destroyed immediately.                                                         |
 | PISCINA_ERR_SERIALIZATION           | A task's return value or thrown error could not be cloned back from the worker. The `cause` property holds the `DataCloneError`.      |
+| PISCINA_ERR_POOL_DESTROYED          | The pool has been closed or destroyed, so `run()` rejects new tasks. It is also the `reason` of the `piscina:pool:evict_worker` event for workers removed by `close()` or `destroy()`; there, `cause` holds the close timeout error if `close()` timed out. |
+| PISCINA_ERR_WORKER_IDLE             | A worker was idle for longer than `idleTimeout`. It is only reported as the `reason` of the `piscina:pool:evict_worker` event; no task is rejected with it. |
