@@ -433,7 +433,8 @@ This class extends [`EventEmitter`][] from Node.js.
     Defaults to `true`. (This option is only supported on Node.js 12.19+ and
     all Node.js versions higher than 14.6.0).
   - `closeTimeout`: (`number`) An optional time (in milliseconds) to wait for the pool to
-    complete all in-flight tasks when `close()` is called. The default is `30000`
+    complete all in-flight tasks when `close()` is called. The default is `30000`.
+    Use `Infinity` to wait with no time limit.
   - `stricterFIFO`: (`boolean`) When `true`, tasks that cannot be dispatched
     immediately are returned to the front of the queue instead of the back.
     This avoids head-of-line blocking under sustained load (especially with a
