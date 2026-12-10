@@ -80,3 +80,24 @@ test('idle timeout will not let go of threads if Infinity is used as the value',
   await Promise.all([pool.run([buffer, 6]), pool.run([buffer, 6]), pool.run([buffer, 6])]);
   assert.strictEqual(pool.threads.length, 2);
 });
+
+test('idle timeout above the maximum timer delay keeps idle threads', async () => {
+  const pool = new Piscina({
+    filename: resolve(__dirname, 'fixtures/wait-for-others.ts'),
+    idleTimeout: 30 * 24 * 60 * 60 * 1000, // 30 days, above 2 ** 31 - 1 ms
+    minThreads: 1,
+    maxThreads: 2
+  });
+  const buffer = new Int32Array(new SharedArrayBuffer(4));
+
+  await Promise.all([
+    pool.run([buffer, 2]),
+    pool.run([buffer, 2])
+  ]);
+  assert.strictEqual(pool.threads.length, 2);
+
+  await delay(100);
+  assert.strictEqual(pool.threads.length, 2);
+
+  await pool.destroy();
+});

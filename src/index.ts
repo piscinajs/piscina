@@ -455,8 +455,9 @@ class ThreadPool {
       break;
     }
 
-    //If Infinity was sent as a parameter, we skip setting the Timeout that clears the worker
-    if (this.options.idleTimeout === Infinity) {
+    // Timers turn a delay above 2 ** 31 - 1 ms (such as Infinity) into 1 ms,
+    // so treat such an idleTimeout as "never" and skip the timer.
+    if (this.options.idleTimeout > kMaxTimerDelay) {
       return;
     }
 
