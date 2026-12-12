@@ -9,7 +9,8 @@
 const { resolve } = require('path');
 const csv = require('csvtojson');
 const Pool = require('../..');
-const { performance, PerformanceObserver } = require('perf_hooks');
+const { subscribe } = require('diagnostics_channel');
+const { performance, PerformanceObserver, createHistogram } = require('perf_hooks');
 const Progress = require('./progress');
 
 const p = new PerformanceObserver((entries) => {
@@ -67,7 +68,19 @@ stream
     performance.measure('A to B', 'A', 'B');
   });
 
+// Piscina publishes task timings on diagnostics channels. A histogram records
+// integers of at least 1, so record microseconds.
+const runTime = createHistogram();
+const waitTime = createHistogram();
+const toMicros = (ms) => Math.max(1, Math.round(ms * 1000));
+
+subscribe(Pool.channels.taskDone, (message) => {
+  if (message.pool !== pool || !message.started) return;
+  waitTime.record(toMicros(message.waitTime));
+  runTime.record(toMicros(message.runTime));
+});
+
 process.on('exit', () => {
-  console.log('Mean Wait Time:', pool.waitTime.mean, 'ms');
-  console.log('Mean Run Time:', pool.runTime.mean, 'ms');
+  console.log('Mean Wait Time:', waitTime.mean / 1000, 'ms');
+  console.log('Mean Run Time:', runTime.mean / 1000, 'ms');
 });

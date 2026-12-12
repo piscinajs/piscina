@@ -107,8 +107,9 @@ the main Node.js event loop thread. Whether this is a good thing or not depends
 entirely on your application and will require careful profiling to get correct.
 
 The key metrics to pay attention to when tuning the `niceIncrement` are the
-sampled run times of the tasks in the worker pool (using the [`runTime`][]
-property) and the [delay of the Node.js main thread event loop][].
+run times of the tasks in the worker pool (the `runTime` of
+[`piscina:task:done`](../api-reference/event.md#diagnostics-channels) messages)
+and the [delay of the Node.js main thread event loop][].
 
 ### Multiple Thread Pools and Embedding Piscina as a Dependency
 
