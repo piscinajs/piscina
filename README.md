@@ -669,7 +669,7 @@ module.exports = () => {
 
 ## Custom Task Queues
 
-By default, Piscina uses a simple array-based first-in-first-out (fifo)
+By default, Piscina uses `FixedQueue` (see below), a first-in-first-out (fifo)
 task queue. When a new task is submitted and there are no available
 workers, tasks are pushed on to the queue until a worker becomes
 available.
@@ -707,7 +707,7 @@ options cannot be submitted as JavaScript primitives).
 
 Piscina also provides the `FixedQueue`, a more performant task queue implementation based on [`FixedQueue`](https://github.com/nodejs/node/blob/de7b37880f5a541d5f874c1c2362a65a4be76cd0/lib/internal/fixed_queue.js) from Node.js project.
 
-Here are some benchmarks to compare new `FixedQueue` with `ArrayTaskQueue` (current default). The benchmarks demonstrate substantial improvements in push and shift operations, especially with larger queue sizes.
+Here are some benchmarks to compare `FixedQueue` (the default since v5) with `ArrayTaskQueue` (the default before v5). The benchmarks demonstrate substantial improvements in push and shift operations, especially with larger queue sizes.
 
 ```
 Queue size = 1000
