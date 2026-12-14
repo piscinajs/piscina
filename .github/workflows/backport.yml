@@ -16,13 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     if: >
       github.event.pull_request.merged
-      && (
-        github.event.action == 'closed'
-        || (
-          github.event.action == 'labeled'
-          && contains(github.event.label.name, 'backport')
-        )
-      )
+      && (contains(github.event.pull_request.labels.*.name, 'backport v6')
+        || contains(github.event.pull_request.labels.*.name, 'backport v5')
+        || contains(github.event.pull_request.labels.*.name, 'backport v4'))
 
     name: Backport
     steps:
