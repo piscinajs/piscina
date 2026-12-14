@@ -951,11 +951,11 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
       throw Errors.ValidationError('options.name must be a string or null');
     }
     if (opts.minThreads != null &&
-        (typeof opts.minThreads !== 'number' || opts.minThreads < 0)) {
+        (typeof opts.minThreads !== 'number' || Number.isNaN(opts.minThreads) || opts.minThreads < 0)) {
       throw Errors.ValidationError('options.minThreads must be a non-negative integer');
     }
     if (opts.maxThreads != null &&
-        (typeof opts.maxThreads !== 'number' || opts.maxThreads < 1)) {
+        (typeof opts.maxThreads !== 'number' || Number.isNaN(opts.maxThreads) || opts.maxThreads < 1)) {
       throw Errors.ValidationError('options.maxThreads must be a positive integer');
     }
     if (opts.minThreads != null && opts.maxThreads != null &&
@@ -963,16 +963,17 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
       throw Errors.ValidationError('options.minThreads and options.maxThreads must not conflict');
     }
     if (opts.idleTimeout != null &&
-        (typeof opts.idleTimeout !== 'number' || opts.idleTimeout < 0)) {
+        (typeof opts.idleTimeout !== 'number' || Number.isNaN(opts.idleTimeout) || opts.idleTimeout < 0)) {
       throw Errors.ValidationError('options.idleTimeout must be a non-negative integer');
     }
     if (opts.maxQueue != null &&
         opts.maxQueue !== 'auto' &&
-          (typeof opts.maxQueue !== 'number' || opts.maxQueue < 0)) {
+          (typeof opts.maxQueue !== 'number' || Number.isNaN(opts.maxQueue) || opts.maxQueue < 0)) {
       throw Errors.ValidationError('options.maxQueue must be a non-negative integer');
     }
     if (opts.concurrentTasksPerWorker != null &&
         (typeof opts.concurrentTasksPerWorker !== 'number' ||
+         Number.isNaN(opts.concurrentTasksPerWorker) ||
          opts.concurrentTasksPerWorker < 1)) {
       throw Errors.ValidationError(
         'options.concurrentTasksPerWorker must be a positive integer');
@@ -988,14 +989,14 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
       throw Errors.ValidationError('options.taskQueue must be a TaskQueue object');
     }
     if (opts.niceIncrement != null &&
-        (typeof opts.niceIncrement !== 'number' || (opts.niceIncrement < 0 && process.platform !== 'win32'))) {
+        (typeof opts.niceIncrement !== 'number' || Number.isNaN(opts.niceIncrement) || (opts.niceIncrement < 0 && process.platform !== 'win32'))) {
       throw Errors.ValidationError('options.niceIncrement must be a non-negative integer on Unix systems');
     }
     if (opts.trackUnmanagedFds != null &&
         typeof opts.trackUnmanagedFds !== 'boolean') {
       throw Errors.ValidationError('options.trackUnmanagedFds must be a boolean value');
     }
-    if (opts.closeTimeout != null && (typeof opts.closeTimeout !== 'number' || opts.closeTimeout < 0)) {
+    if (opts.closeTimeout != null && (typeof opts.closeTimeout !== 'number' || Number.isNaN(opts.closeTimeout) || opts.closeTimeout < 0)) {
       throw Errors.ValidationError('options.closeTimeout must be a non-negative integer');
     }
     if (opts.loadBalancer != null && (typeof opts.loadBalancer !== 'function' || opts.loadBalancer.length < 1)) {

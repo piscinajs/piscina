@@ -45,6 +45,10 @@ test('minThreads must be non-negative integer', () => {
   assert.throws(() => new Piscina(({
     minThreads: 'string'
   }) as any), /options.minThreads must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    minThreads: NaN
+  }) as any), /options.minThreads must be a non-negative integer/);
 });
 
 test('maxThreads must be positive integer', () => {
@@ -58,6 +62,10 @@ test('maxThreads must be positive integer', () => {
 
   assert.throws(() => new Piscina(({
     maxThreads: 'string'
+  }) as any), /options.maxThreads must be a positive integer/);
+
+  assert.throws(() => new Piscina(({
+    maxThreads: NaN
   }) as any), /options.maxThreads must be a positive integer/);
 });
 
@@ -73,6 +81,10 @@ test('concurrentTasksPerWorker must be positive integer', () => {
   assert.throws(() => new Piscina(({
     concurrentTasksPerWorker: 'string'
   }) as any), /options.concurrentTasksPerWorker must be a positive integer/);
+
+  assert.throws(() => new Piscina(({
+    concurrentTasksPerWorker: NaN
+  }) as any), /options.concurrentTasksPerWorker must be a positive integer/);
 });
 
 test('idleTimeout must be non-negative integer', () => {
@@ -83,6 +95,10 @@ test('idleTimeout must be non-negative integer', () => {
   assert.throws(() => new Piscina(({
     idleTimeout: 'string'
   }) as any), /options.idleTimeout must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    idleTimeout: NaN
+  }) as any), /options.idleTimeout must be a non-negative integer/);
 });
 
 test('maxQueue must be non-negative integer', () => {
@@ -92,6 +108,10 @@ test('maxQueue must be non-negative integer', () => {
 
   assert.throws(() => new Piscina(({
     maxQueue: 'string'
+  }) as any), /options.maxQueue must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    maxQueue: NaN
   }) as any), /options.maxQueue must be a non-negative integer/);
 
   const p = new Piscina({ maxQueue: 'auto', maxThreads: 2 });
@@ -139,6 +159,24 @@ test('niceIncrement must be non-negative integer on Unix', {
   assert.throws(() => new Piscina(({
     niceIncrement: 'string'
   }) as any), /options.niceIncrement must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    niceIncrement: NaN
+  }) as any), /options.niceIncrement must be a non-negative integer/);
+});
+
+test('closeTimeout must be non-negative integer', () => {
+  assert.throws(() => new Piscina(({
+    closeTimeout: -1
+  }) as any), /options.closeTimeout must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    closeTimeout: 'string'
+  }) as any), /options.closeTimeout must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    closeTimeout: NaN
+  }) as any), /options.closeTimeout must be a non-negative integer/);
 });
 
 test('trackUnmanagedFds must be a boolean', () => {
