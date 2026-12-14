@@ -75,7 +75,8 @@ const { resolve } = require('path');
 const crypto = require('crypto');
 const { promisify } = require('util');
 const randomFill = promisify(crypto.randomFill);
-const { performance, PerformanceObserver } = require('perf_hooks');
+const { subscribe } = require('diagnostics_channel');
+const { performance, PerformanceObserver, createHistogram } = require('perf_hooks');
 
 const obs = new PerformanceObserver((entries) => {
   console.log(entries.getEntries()[0].duration);
@@ -87,16 +88,26 @@ const piscina = new Piscina({
   concurrentTasksPerWorker: 10
 });
 
+// Piscina publishes task timings on diagnostics channels. A histogram records
+// integers of at least 1, so record microseconds.
+const runTime = createHistogram();
+const waitTime = createHistogram();
+const toMicros = (ms) => Math.max(1, Math.round(ms * 1000));
+
+subscribe(Piscina.channels.taskDone, (message) => {
+  if (message.pool !== piscina || !message.started) return;
+  waitTime.record(toMicros(message.waitTime));
+  runTime.record(toMicros(message.runTime));
+});
+
 process.on('exit', () => {
-  const { runTime, waitTime } = piscina;
-  console.log('Run Time Average:', runTime.average);
-  console.log('Run Time Mean/Stddev:', runTime.mean, runTime.stddev);
-  console.log('Run Time Min:', runTime.min);
-  console.log('Run Time Max:', runTime.max);
-  console.log('Wait Time Average:', waitTime.average);
-  console.log('Wait Time Mean/Stddev:', waitTime.mean, waitTime.stddev);
-  console.log('Wait Time Min:', waitTime.min);
-  console.log('Wait Time Max:', waitTime.max);
+  const ms = (us) => us / 1000;
+  console.log('Run Time Mean/Stddev:', ms(runTime.mean), ms(runTime.stddev));
+  console.log('Run Time Min:', ms(runTime.min));
+  console.log('Run Time Max:', ms(runTime.max));
+  console.log('Wait Time Mean/Stddev:', ms(waitTime.mean), ms(waitTime.stddev));
+  console.log('Wait Time Min:', ms(waitTime.min));
+  console.log('Wait Time Max:', ms(waitTime.max));
 });
 
 async function * generateInput () {
@@ -318,7 +329,8 @@ const { resolve } = require('path');
 const crypto = require('crypto');
 const { promisify } = require('util');
 const randomFill = promisify(crypto.randomFill);
-const { performance, PerformanceObserver } = require('perf_hooks');
+const { subscribe } = require('diagnostics_channel');
+const { performance, PerformanceObserver, createHistogram } = require('perf_hooks');
 
 const obs = new PerformanceObserver((entries) => {
   console.log(entries.getEntries()[0].duration);
@@ -329,16 +341,26 @@ const piscina = new Piscina({
   filename: resolve(__dirname, 'scrypt_sync.js')
 });
 
+// Piscina publishes task timings on diagnostics channels. A histogram records
+// integers of at least 1, so record microseconds.
+const runTime = createHistogram();
+const waitTime = createHistogram();
+const toMicros = (ms) => Math.max(1, Math.round(ms * 1000));
+
+subscribe(Piscina.channels.taskDone, (message) => {
+  if (message.pool !== piscina || !message.started) return;
+  waitTime.record(toMicros(message.waitTime));
+  runTime.record(toMicros(message.runTime));
+});
+
 process.on('exit', () => {
-  const { runTime, waitTime } = piscina;
-  console.log('Run Time Average:', runTime.average);
-  console.log('Run Time Mean/Stddev:', runTime.mean, runTime.stddev);
-  console.log('Run Time Min:', runTime.min);
-  console.log('Run Time Max:', runTime.max);
-  console.log('Wait Time Average:', waitTime.average);
-  console.log('Wait Time Mean/Stddev:', waitTime.mean, waitTime.stddev);
-  console.log('Wait Time Min:', waitTime.min);
-  console.log('Wait Time Max:', waitTime.max);
+  const ms = (us) => us / 1000;
+  console.log('Run Time Mean/Stddev:', ms(runTime.mean), ms(runTime.stddev));
+  console.log('Run Time Min:', ms(runTime.min));
+  console.log('Run Time Max:', ms(runTime.max));
+  console.log('Wait Time Mean/Stddev:', ms(waitTime.mean), ms(waitTime.stddev));
+  console.log('Wait Time Min:', ms(waitTime.min));
+  console.log('Wait Time Max:', ms(waitTime.max));
 });
 
 async function * generateInput () {
@@ -396,7 +418,8 @@ import { promisify } from 'util';
 import { filename } from './scrypt_sync';
 
 const randomFill = promisify(crypto.randomFill);
-const { performance, PerformanceObserver } = require('perf_hooks');
+import { subscribe } from 'diagnostics_channel';
+const { performance, PerformanceObserver, createHistogram } = require('perf_hooks');
 
 const obs = new PerformanceObserver((entries: { getEntries: () => { duration: any; }[]; }) => {
   console.log(entries.getEntries()[0].duration);
@@ -408,16 +431,26 @@ const piscina = new Piscina({
     workerData: { fullpath: filename },
 });
 
+// Piscina publishes task timings on diagnostics channels. A histogram records
+// integers of at least 1, so record microseconds.
+const runTime = createHistogram();
+const waitTime = createHistogram();
+const toMicros = (ms: number) => Math.max(1, Math.round(ms * 1000));
+
+subscribe(Piscina.channels.taskDone, (message: any) => {
+  if (message.pool !== piscina || !message.started) return;
+  waitTime.record(toMicros(message.waitTime));
+  runTime.record(toMicros(message.runTime));
+});
+
 process.on('exit', () => {
-  const { runTime, waitTime } = piscina;
-  console.log('Run Time Average:', runTime.average);
-  console.log('Run Time Mean/Stddev:', runTime.mean, runTime.stddev);
-  console.log('Run Time Min:', runTime.min);
-  console.log('Run Time Max:', runTime.max);
-  console.log('Wait Time Average:', waitTime.average);
-  console.log('Wait Time Mean/Stddev:', waitTime.mean, waitTime.stddev);
-  console.log('Wait Time Min:', waitTime.min);
-  console.log('Wait Time Max:', waitTime.max);
+  const ms = (us: number) => us / 1000;
+  console.log('Run Time Mean/Stddev:', ms(runTime.mean), ms(runTime.stddev));
+  console.log('Run Time Min:', ms(runTime.min));
+  console.log('Run Time Max:', ms(runTime.max));
+  console.log('Wait Time Mean/Stddev:', ms(waitTime.mean), ms(waitTime.stddev));
+  console.log('Wait Time Min:', ms(waitTime.min));
+  console.log('Wait Time Max:', ms(waitTime.max));
 });
 
 async function* generateInput() {
