@@ -154,7 +154,7 @@ test('Piscina.maxThreads should return the max number of threads to be used (def
     filename: resolve(__dirname, 'fixtures/eval.js')
   });
 
-  const maxThreads = getAvailableParallelism() * 1.5;
+  const maxThreads = Math.ceil(getAvailableParallelism() * 1.5);
 
   assert.strictEqual(pool.maxThreads, maxThreads);
 });

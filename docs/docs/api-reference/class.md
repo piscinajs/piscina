@@ -31,7 +31,7 @@ This class extends [`EventEmitter`](https://nodejs.org/api/events.html) from Nod
     [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism)
     (rounded down, and at least `1`).
   - `maxThreads`: (`number`) Sets the maximum number of threads that are
-    running for this thread pool. The default is the number provided by [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism) \* 1.5.
+    running for this thread pool. The default is the number provided by [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism) \* 1.5, rounded up.
   - `idleTimeout`: (`number`) A timeout in milliseconds that specifies how long
     a `Worker` is allowed to be idle, i.e. not handling any tasks, before it is
     shut down. By default, this is immediate. If `Infinity` is passed as the value,

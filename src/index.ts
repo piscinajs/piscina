@@ -127,7 +127,7 @@ const kDefaultOptions : FilledOptions = {
   filename: null,
   name: 'default',
   minThreads: Math.max(Math.floor(cpuParallelism / 2), 1),
-  maxThreads: cpuParallelism * 1.5,
+  maxThreads: Math.ceil(cpuParallelism * 1.5),
   idleTimeout: 0,
   maxQueue: Infinity,
   concurrentTasksPerWorker: 1,
