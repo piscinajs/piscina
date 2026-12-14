@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     if: >
       github.event.pull_request.merged
-      && contains(fromJSON('["backport v6", "backport v5", "backport v4"]'), github.event.pull_request.labels.*.name, 'backport')
+      && contains(fromJSON('["backport v6", "backport v5", "backport v4"]'), github.event.pull_request.labels.*.name)
 
     name: Backport
     steps:
