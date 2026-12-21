@@ -382,6 +382,7 @@ class ThreadPool {
     // A worker we already removed (eg. its task was aborted while it was
     // still starting) didn't fail to start.
     const removedByPool = workerInfo.destroyed;
+    const failedToStart = !workerInfo.isReady() && !removedByPool;
     const taskInfos = [...workerInfo.taskInfos.values()];
     workerInfo.taskInfos.clear();
 
@@ -397,16 +398,36 @@ class ThreadPool {
       this.workerFailsDuringBootstrap = true;
     }
 
-    if (taskInfos.length > 0) {
-      // If there are remaining unfinished tasks, call the callback that was
-      // passed to `postTask` with the error
-      for (const taskInfo of taskInfos) {
-        taskInfo.done(err, null);
-      }
-    } else if (!onlyErrorUnfinishedTasks) {
+    // If there are remaining unfinished tasks, call the callback that was
+    // passed to `postTask` with the error
+    for (const taskInfo of taskInfos) {
+      taskInfo.done(err, null);
+    }
+
+    // Queued tasks are only handed out to a worker, and none is started after
+    // a worker fails during bootstrap. If that was the last worker, reject
+    // them instead of leaving their promises pending.
+    if (failedToStart && this.workers.size === 0) {
+      this._rejectQueuedTasks(err);
+    }
+
+    if (taskInfos.length === 0 && !onlyErrorUnfinishedTasks) {
       // If there are no unfinished tasks, instead emit an 'error' event
       this.publicInterface.emit('error', err);
     }
+  }
+
+  _rejectQueuedTasks (err : Error) : void {
+    if (this.taskQueue.size === 0 && this.skipQueue.length === 0) return;
+
+    while (this.skipQueue.length > 0) {
+      (this.skipQueue.shift() as TaskInfo).done(err, null);
+    }
+    while (this.taskQueue.size > 0) {
+      (this.taskQueue.shift() as TaskInfo).done(err, null);
+    }
+    // close() may be waiting for the queue to empty.
+    this._onWorkerRemoved();
   }
 
   _processPendingMessages () {
