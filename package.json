@@ -60,7 +60,7 @@
     "neostandard": "^0.14.1",
     "ts-jest": "^29.4.6",
     "tsx": "^4.20.3",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "optionalDependencies": {
     "@napi-rs/nice": "^1.0.4"
