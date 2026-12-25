@@ -49,6 +49,14 @@ test('minThreads must be non-negative integer', () => {
   assert.throws(() => new Piscina(({
     minThreads: NaN
   }) as any), /options.minThreads must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    minThreads: 0.5
+  }) as any), /options.minThreads must be a non-negative integer/);
+
+  assert.throws(() => new Piscina(({
+    minThreads: Infinity
+  }) as any), /options.minThreads must be a non-negative integer/);
 });
 
 test('maxThreads must be positive integer', () => {
@@ -67,6 +75,14 @@ test('maxThreads must be positive integer', () => {
   assert.throws(() => new Piscina(({
     maxThreads: NaN
   }) as any), /options.maxThreads must be a positive integer/);
+
+  assert.throws(() => new Piscina(({
+    maxThreads: 1.5
+  }) as any), /options.maxThreads must be a positive integer/);
+
+  assert.throws(() => new Piscina(({
+    maxThreads: Infinity
+  }) as any), /options.maxThreads must be a positive integer/);
 });
 
 test('concurrentTasksPerWorker must be positive integer', () => {
@@ -84,6 +100,14 @@ test('concurrentTasksPerWorker must be positive integer', () => {
 
   assert.throws(() => new Piscina(({
     concurrentTasksPerWorker: NaN
+  }) as any), /options.concurrentTasksPerWorker must be a positive integer/);
+
+  assert.throws(() => new Piscina(({
+    concurrentTasksPerWorker: 1.5
+  }) as any), /options.concurrentTasksPerWorker must be a positive integer/);
+
+  assert.throws(() => new Piscina(({
+    concurrentTasksPerWorker: Infinity
   }) as any), /options.concurrentTasksPerWorker must be a positive integer/);
 });
 
@@ -114,8 +138,15 @@ test('maxQueue must be non-negative integer', () => {
     maxQueue: NaN
   }) as any), /options.maxQueue must be a non-negative integer/);
 
+  assert.throws(() => new Piscina(({
+    maxQueue: 1.5
+  }) as any), /options.maxQueue must be a non-negative integer/);
+
   const p = new Piscina({ maxQueue: 'auto', maxThreads: 2 });
   assert.strictEqual(p.options.maxQueue, 4);
+
+  const unlimited = new Piscina({ maxQueue: Infinity, maxThreads: 2 });
+  assert.strictEqual(unlimited.options.maxQueue, Infinity);
 });
 
 test('atomics must be valid', () => {
