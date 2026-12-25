@@ -951,11 +951,11 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
       throw Errors.ValidationError('options.name must be a string or null');
     }
     if (opts.minThreads != null &&
-        (typeof opts.minThreads !== 'number' || Number.isNaN(opts.minThreads) || opts.minThreads < 0)) {
+        (typeof opts.minThreads !== 'number' || !Number.isInteger(opts.minThreads) || opts.minThreads < 0)) {
       throw Errors.ValidationError('options.minThreads must be a non-negative integer');
     }
     if (opts.maxThreads != null &&
-        (typeof opts.maxThreads !== 'number' || Number.isNaN(opts.maxThreads) || opts.maxThreads < 1)) {
+        (typeof opts.maxThreads !== 'number' || !Number.isInteger(opts.maxThreads) || opts.maxThreads < 1)) {
       throw Errors.ValidationError('options.maxThreads must be a positive integer');
     }
     if (opts.minThreads != null && opts.maxThreads != null &&
@@ -968,12 +968,14 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
     }
     if (opts.maxQueue != null &&
         opts.maxQueue !== 'auto' &&
-          (typeof opts.maxQueue !== 'number' || Number.isNaN(opts.maxQueue) || opts.maxQueue < 0)) {
+          (typeof opts.maxQueue !== 'number' ||
+           (!Number.isInteger(opts.maxQueue) && opts.maxQueue !== Infinity) ||
+           opts.maxQueue < 0)) {
       throw Errors.ValidationError('options.maxQueue must be a non-negative integer');
     }
     if (opts.concurrentTasksPerWorker != null &&
         (typeof opts.concurrentTasksPerWorker !== 'number' ||
-         Number.isNaN(opts.concurrentTasksPerWorker) ||
+         !Number.isInteger(opts.concurrentTasksPerWorker) ||
          opts.concurrentTasksPerWorker < 1)) {
       throw Errors.ValidationError(
         'options.concurrentTasksPerWorker must be a positive integer');
