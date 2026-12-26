@@ -149,3 +149,25 @@ test('does not wait for the close timeout when the last queued task is aborted',
   assert.deepEqual(errors, []);
   assert.ok(performance.now() - start < 1000, 'close resolved once the aborted task was gone');
 });
+
+test('runs queued tasks when close() loses its last worker to an aborted task', async () => {
+  const pool = new Piscina({ filename: resolve(__dirname, 'fixtures/sleep.js'), minThreads: 1, maxThreads: 1, closeTimeout: 2000 });
+  const errors: Error[] = [];
+  pool.on('error', (err) => errors.push(err));
+
+  // Make the worker ready before queueing work behind it.
+  await pool.run({ time: 1 });
+
+  const controller = new AbortController();
+  const running = pool.run({ time: 300 }, { signal: controller.signal }).then(() => null, (err) => err);
+  const queued = pool.run({ time: 10 });
+  setTimeout(() => controller.abort(), 20);
+
+  const start = performance.now();
+  await pool.close();
+
+  assert.match((await running)?.message, /The task has been aborted/);
+  await assert.doesNotReject(queued, 'queued task ran after the worker was replaced');
+  assert.deepEqual(errors, []);
+  assert.ok(performance.now() - start < 1000, 'close resolved without waiting for the timeout');
+});

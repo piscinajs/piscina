@@ -238,7 +238,15 @@ class ThreadPool {
   }
 
   _ensureMinimumWorkers () : void {
-    if (this.closingUp || this.destroying || this.closed) {
+    if (this.destroying) {
+      return;
+    }
+    if (this.closingUp || this.closed) {
+      // Tasks queued before close() still need a worker to run them.
+      if (this.closingUp && this.workers.size === 0 &&
+          (this.taskQueue.size > 0 || this.skipQueue.length > 0)) {
+        this._addNewWorker();
+      }
       return;
     }
     while (this.workers.size < this.options.minThreads) {
@@ -247,7 +255,9 @@ class ThreadPool {
   }
 
   _addNewWorker () : void {
-    if (this.closingUp === true || this.closed === true) return;
+    if (this.destroying ||
+        ((this.closingUp === true || this.closed === true) &&
+         this.taskQueue.size === 0 && this.skipQueue.length === 0)) return;
 
     const { port1, port2 } = new MessageChannel();
     const workerInfo = new WorkerInfo({
@@ -558,8 +568,8 @@ class ThreadPool {
         // TODO: scheduler will intercept this.
         const workerCount = this.workers.size;
         this._addNewWorker();
-        // No worker is added while the pool is closing; retrying the same
-        // task would then loop forever.
+        // If no worker was added (for example, during shutdown), break out
+        // instead of looping on the same task.
         if (this.workers.size > workerCount) continue;
       }
 
