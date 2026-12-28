@@ -178,7 +178,6 @@ class ThreadPool {
   workers : AsynchronouslyCreatedResourcePool<WorkerInfo>;
   options : FilledOptions;
   taskQueue : TaskQueue;
-  skipQueue : TaskInfo[] = [];
   completed : number = 0;
   // Summed run time of completed tasks, in ms; feeds utilization.
   totalRunTime : number = 0;
@@ -458,8 +457,7 @@ class ThreadPool {
     // The destroyed worker is still in the pool while the destroy listeners
     // run, so leave it out of the count.
     const size = this.workers.size - (this.workers.readyItems.has(workerInfo) ? 1 : 0);
-    const queued = this.taskQueue.size + this.skipQueue.length;
-    if (queued > this.pendingCapacity() && size < this.options.maxThreads) {
+    if (this.taskQueue.size > this.pendingCapacity() && size < this.options.maxThreads) {
       this._addNewWorker();
     }
   }
@@ -487,8 +485,7 @@ class ThreadPool {
   }
 
   _publishTaskDone (taskInfo : TaskInfo, error : unknown) : void {
-    // Some tasks reach two terminal paths (e.g. aborted while in the
-    // skipQueue, then flushed by destroy()); report only the first.
+    // A task may reach more than one terminal path; report only the first.
     if (taskInfo.donePublished) return;
     taskInfo.donePublished = true;
 
@@ -530,12 +527,8 @@ class ThreadPool {
 
   _onWorkerAvailable (workerInfo : WorkerInfo) : void {
     let workers: PiscinaWorker[] | null = null;
-    while ((this.taskQueue.size > 0 || this.skipQueue.length > 0)) {
-      // The skipQueue will have tasks that we previously shifted off
-      // the task queue but had to skip over... we have to make sure
-      // we drain that before we drain the taskQueue.
-      const taskInfo = this.skipQueue.shift() ||
-                       this.taskQueue.shift() as TaskInfo;
+    while (this.taskQueue.size > 0) {
+      const taskInfo = this.taskQueue.shift() as TaskInfo;
 
       if (workers == null) {
         workers = [...this.workers.readyItems, ...this.workers.pendingItems]
@@ -550,8 +543,11 @@ class ThreadPool {
       }
 
       // The task was taken from the head of its queue, so with stricterFIFO
-      // it has to go back to the head to keep its place.
-      this._returnUndistributedTask(taskInfo, !this.options.stricterFIFO);
+      // it has to go back to the head to keep its place. An abortable task
+      // always goes back to the head: it needs a Worker of its own, so from the
+      // tail it could be overtaken forever by tasks that can share one.
+      const toTail = !this.options.stricterFIFO && taskInfo.abortSignal == null;
+      this._returnUndistributedTask(taskInfo, toTail);
 
       if (this.workers.size < this.options.maxThreads) {
         // We spawn if possible
@@ -613,15 +609,6 @@ class ThreadPool {
   _returnUndistributedTask (task: TaskInfo, toTail = false) : void {
     task.queued = true;
 
-    if (task.abortSignal != null) {
-      if (toTail) {
-        this.skipQueue.push(task);
-      } else {
-        this.skipQueue.unshift(task);
-      }
-      return;
-    }
-
     if (toTail) {
       this.taskQueue.push(task);
     } else if (this.taskQueue.unshift != null) {
@@ -629,18 +616,6 @@ class ThreadPool {
     } else {
       this.taskQueue.push(task);
     }
-  }
-
-  _removeTaskFromQueue (taskInfo : TaskInfo) : void {
-    // Only call taskQueue.remove() for a task it holds: ArrayTaskQueue asserts
-    // and a custom queue may remove the wrong task.
-    const skipQueueIndex = this.skipQueue.indexOf(taskInfo);
-    if (skipQueueIndex !== -1) {
-      this.skipQueue.splice(skipQueueIndex, 1);
-      return;
-    }
-
-    this.taskQueue.remove(taskInfo);
   }
 
   runTask (
@@ -720,7 +695,7 @@ class ThreadPool {
 
         // Not yet running: Remove it from the queue.
         // Call should be idempotent
-        this._removeTaskFromQueue(taskInfo);
+        this.taskQueue.remove(taskInfo);
         taskInfo.done(abortError);
         // close() may be waiting on this task; nothing else re-checks when
         // a queued task leaves.
@@ -738,11 +713,7 @@ class ThreadPool {
       } satisfies PiscinaTaskSubmitMessage);
     }
 
-    // Tasks submitted with an AbortSignal are held in `skipQueue` instead of
-    // `taskQueue` when no Worker is ready, so the queue limit has to account
-    // for both. Checking only `taskQueue` let signalled tasks queue without
-    // any bound when no other task was waiting.
-    const queuedTasks = this.taskQueue.size + this.skipQueue.length;
+    const queuedTasks = this.taskQueue.size;
 
     if (queuedTasks > 0) {
       const totalCapacity = this.options.maxQueue + this.pendingCapacity();
@@ -835,11 +806,6 @@ class ThreadPool {
   async destroy (cause?: unknown) {
     this.closed = true;
     this.destroying = true;
-    while (this.skipQueue.length > 0) {
-      const taskInfo : TaskInfo = this.skipQueue.shift() as TaskInfo;
-      taskInfo.done(Errors.AbortError('pool is being destroyed'));
-    }
-
     while (this.taskQueue.size > 0) {
       const taskInfo : TaskInfo = this.taskQueue.shift() as TaskInfo;
       taskInfo.done(Errors.AbortError('pool is being destroyed'));
@@ -862,16 +828,6 @@ class ThreadPool {
     this.closingUp = true;
 
     if (options.force) {
-      const skipQueueLength = this.skipQueue.length;
-      for (let i = 0; i < skipQueueLength; ++i) {
-        const taskInfo : TaskInfo = this.skipQueue.shift() as TaskInfo;
-        if (taskInfo.workerInfo == null) {
-          taskInfo.done(Errors.AbortError('pool is closing'));
-        } else {
-          this.skipQueue.push(taskInfo);
-        }
-      }
-
       const taskQueueLength = this.taskQueue.size;
       for (let i = 0; i < taskQueueLength; ++i) {
         const taskInfo : TaskInfo = this.taskQueue.shift() as TaskInfo;
@@ -889,7 +845,7 @@ class ThreadPool {
       // checked whenever a task finishes or a worker goes away (crash, abort of
       // a running task), since either can be the last thing being waited on.
       const checkIfPoolIsFlushed = () => {
-        if (flushed || this.taskQueue.size > 0 || this.skipQueue.length > 0) {
+        if (flushed || this.taskQueue.size > 0) {
           return;
         }
 
@@ -1104,7 +1060,7 @@ export default class Piscina<Exports extends Record<string, (payload: any) => an
 
   get queueSize () : number {
     const pool = this.#pool;
-    return Math.max((pool.taskQueue.size + pool.skipQueue.length) - pool.pendingCapacity(), 0);
+    return Math.max(pool.taskQueue.size - pool.pendingCapacity(), 0);
   }
 
   get completed () : number {

@@ -22,6 +22,8 @@ Schedules a task to be run on a Worker thread.
     (More generally, any `EventEmitter` or `EventTarget` that emits `'abort'`
     events can be passed here.) Abortable tasks cannot share threads regardless
     of the `concurrentTasksPerWorker` options.
+    Time spent in the queue counts too: with `AbortSignal.timeout()`, a task can
+    be aborted before it starts running.
 
 This returns a `Promise` for the return value of the (async) function call
 made to the function exported from `filename`. If the (async) function throws

@@ -160,8 +160,8 @@ test('publishes done once for a task aborted while queued', async (t: TestContex
   assert.strictEqual(done.runTime, null);
   assert.match((done.error as Error).message, /The task has been aborted/);
 
-  // An aborted task can stay in the skipQueue until destroy() flushes it; it
-  // must still be reported only once.
+  // destroy() flushes the queue; the aborted task must still be reported only
+  // once.
   await pool.destroy();
   await first;
   assert.strictEqual(doneFor(dones, submits[1]).length, 1);

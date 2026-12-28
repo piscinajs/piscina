@@ -63,7 +63,7 @@ test('aborting a queued task works with ArrayTaskQueue', async () => {
 
   const first = pool.run('new Promise(resolve => setTimeout(resolve, 100))');
   const ee = new AbortController();
-  // Queued behind the busy worker, in the queue for abortable tasks.
+  // Queued behind the busy worker.
   const aborted = assert.rejects(pool.run('42', { signal: ee.signal }), /The task has been aborted/);
   ee.abort();
 

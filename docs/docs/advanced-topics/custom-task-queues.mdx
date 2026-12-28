@@ -28,8 +28,17 @@ interface TaskQueue {
   shift(): Task | null;
   remove(task: Task): void;
   push(task: Task): void;
+  unshift?(task: Task): void;
 }
 ```
+
+All queued tasks go through the task queue, including the ones submitted with
+an `AbortSignal`. When such a task is aborted while it is queued, it is passed
+to `remove()`.
+
+`unshift()` is optional. It is called to put back a task that was taken with
+`shift()` but could not be dispatched, so that it keeps its place. Without it,
+the task is passed to `push()` again.
 
 An example of a custom task queue that uses a shuffled priority queue
 is available in [`examples/task-queue`](https://github.com/piscinajs/piscina/tree/current/examples/task-queue);
