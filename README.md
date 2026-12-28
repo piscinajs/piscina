@@ -495,6 +495,8 @@ Schedules a task to be run on a Worker thread.
     (More generally, any `EventEmitter` or `EventTarget` that emits `'abort'`
     events can be passed here.) Abortable tasks cannot share threads regardless
     of the `concurrentTasksPerWorker` options.
+    Time spent in the queue counts too: with `AbortSignal.timeout()`, a task can
+    be aborted before it starts running.
 
 This returns a `Promise` for the return value of the (async) function call
 made to the function exported from `filename`. If the (async) function throws
@@ -720,8 +722,17 @@ interface TaskQueue {
   shift(): Task | null;
   remove(task: Task): void;
   push(task: Task): void;
+  unshift?(task: Task): void;
 }
 ```
+
+All queued tasks go through the task queue, including the ones submitted with
+an `AbortSignal`. When such a task is aborted while it is queued, it is passed
+to `remove()`.
+
+`unshift()` is optional. It is called to put back a task that was taken with
+`shift()` but could not be dispatched, so that it keeps its place. Without it,
+the task is passed to `push()` again.
 
 An example of a custom task queue that uses a shuffled priority queue
 is available in [`examples/task-queue`](./examples/task-queue/index.js);

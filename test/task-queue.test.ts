@@ -107,8 +107,7 @@ test('will reject items with an AbortSignal over task queue limit', async () => 
     buffers[0][0] = 1;
     await pool.run(buffers[0]);
 
-    // Tasks submitted with an AbortSignal that cannot be dispatched are held in
-    // the skipQueue, the others go to the taskQueue; both count towards maxQueue.
+    // Queued tasks count towards maxQueue with or without an AbortSignal.
     promises.push(pool.run(buffers[1]));
     promises.push(pool.run(buffers[2], { signal: controller.signal }));
     promises.push(pool.run(buffers[3], { signal: controller.signal }));
@@ -388,4 +387,63 @@ test('custom task queue works', async () => {
   assert.ok(sizeCalled);
   assert.ok(pushCalled);
   assert.ok(shiftCalled);
+});
+
+test('custom task queue decides the order of tasks with an AbortSignal', async () => {
+  class PriorityQueue implements TaskQueue {
+    tasks: PiscinaTask[] = [];
+
+    get size () : number { return this.tasks.length; }
+
+    shift () : PiscinaTask | null { return this.tasks.shift() ?? null; }
+
+    push (task : PiscinaTask) : void {
+      const priority = (task : PiscinaTask) : number => (task[Piscina.queueOptionsSymbol] as any).priority;
+      this.tasks.push(task);
+      this.tasks.sort((a, b) => priority(b) - priority(a));
+    }
+
+    remove (task : PiscinaTask) : void {
+      const index = this.tasks.indexOf(task);
+      assert.notStrictEqual(index, -1);
+      this.tasks.splice(index, 1);
+    }
+  }
+
+  const taskQueue = new PriorityQueue();
+  const pool = new Piscina({
+    filename: resolve(__dirname, 'fixtures/sleep.js'),
+    taskQueue,
+    minThreads: 1,
+    maxThreads: 1
+  });
+  // Wait for a ready Worker so the next task keeps it busy.
+  await pool.run({ time: 0 });
+
+  const order : number[] = [];
+  const run = (priority : number, signal? : AbortSignal) =>
+    pool.run({ time: 0, [Piscina.queueOptionsSymbol]: { priority } }, { signal })
+      .then(() => { order.push(priority); });
+
+  const blocker = pool.run({ time: 50 });
+  const controller = new AbortController();
+  const aborted = assert.rejects(run(4, controller.signal), /The task has been aborted/);
+  const pending = [
+    run(1, new AbortController().signal),
+    run(2),
+    run(3, new AbortController().signal)
+  ];
+
+  assert.strictEqual(taskQueue.size, 4);
+  assert.strictEqual(pool.queueSize, 4);
+
+  controller.abort();
+  await aborted;
+  assert.strictEqual(taskQueue.size, 3);
+
+  await blocker;
+  await Promise.all(pending);
+  assert.deepStrictEqual(order, [3, 2, 1]);
+
+  await pool.destroy();
 });
