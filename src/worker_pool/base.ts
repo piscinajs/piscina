@@ -118,7 +118,9 @@ export class AsynchronouslyCreatedResourcePool<
     for (const worker of this.readyItems) {
       const currentUsage = worker.currentUsage();
 
-      if (Number.isFinite(currentUsage)) inFlight += currentUsage;
+      // A worker running an abortable task reports Infinity: it takes no other
+      // task meanwhile, so all of its capacity is in use.
+      inFlight += Number.isFinite(currentUsage) ? currentUsage : this.maximumUsage;
     }
 
     return inFlight;
