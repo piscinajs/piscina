@@ -125,6 +125,36 @@ test('Piscina exposes/emits drain/needsDrain to true when capacity is exceeded',
   ]);
 });
 
+test('Piscina exposes/emits drain/needsDrain for tasks with an AbortSignal', async () => {
+  for (const concurrentTasksPerWorker of [1, 2]) {
+    const pool = new Piscina({
+      filename: resolve(__dirname, 'fixtures/eval.js'),
+      maxQueue: 2,
+      maxThreads: 1,
+      concurrentTasksPerWorker
+    });
+    const events: string[] = [];
+    pool.on('needsDrain', () => events.push('needsDrain'));
+    pool.on('drain', () => events.push('drain'));
+
+    const { signal } = new AbortController();
+    // One task runs, the other two fill the queue.
+    const tasks = [
+      pool.run('123', { signal }),
+      pool.run('123', { signal }),
+      pool.run('123', { signal })
+    ];
+    assert.strictEqual(pool.queueSize, 2);
+    assert.strictEqual(pool.needsDrain, true);
+
+    await Promise.all(tasks);
+    assert.strictEqual(pool.needsDrain, false);
+    assert.deepStrictEqual(events, ['needsDrain', 'drain']);
+
+    await pool.destroy();
+  }
+});
+
 test('Piscina can use async loaded workers', async () => {
   const pool = new Piscina({
     filename: resolve(__dirname, 'fixtures/eval-async.js')
