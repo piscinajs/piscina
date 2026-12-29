@@ -27,7 +27,9 @@ export interface ReadyMessage {
 export interface ResponseMessage {
   taskId: string
   result: any
-  error: Error | null
+  error: unknown
+  // A rejection can be null, so its value alone cannot identify success.
+  isError?: true
   // process.hrtime.bigint() when the task began. Unlike performance.now(),
   // its clock is shared by every thread, so the parent can compare it.
   startTime: bigint | null

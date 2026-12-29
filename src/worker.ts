@@ -206,7 +206,8 @@ async function onMessage (
       result: null,
       // It may be worth taking a look at the error cloning algorithm we
       // use in Node.js core here, it's quite a bit more flexible
-      error: <Error>error,
+      error,
+      isError: true,
       startTime
     };
   }
@@ -239,7 +240,8 @@ async function onMessage (
       const fallback : ResponseMessage = {
         taskId,
         result: null,
-        error: <Error>error,
+        error,
+        isError: true,
         startTime,
         serializationFailed: true
       };
