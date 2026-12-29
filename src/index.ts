@@ -333,7 +333,7 @@ class ThreadPool {
         const error = message.serializationFailed === true
           ? Errors.Serialization(message.error)
           : message.error;
-        taskInfo.done(error, result);
+        taskInfo.done(error, result, message.isError === true);
       }
 
       if (recycle) {
@@ -686,7 +686,7 @@ class ThreadPool {
       abortSignal: signal ?? null,
       triggerAsyncId: this.publicInterface.asyncResource.asyncId()
     },
-    (err : Error | null, result : any) => {
+    (err : unknown, result : any, isError : boolean) => {
         this.completed++;
 
         // started stays 0 for a task that never reached a worker.
@@ -694,7 +694,7 @@ class ThreadPool {
           this.totalRunTime += performance.now() - taskInfo.started;
         }
 
-        if (err !== null) {
+        if (isError) {
           reject(err);
         } else {
           resolve(result);

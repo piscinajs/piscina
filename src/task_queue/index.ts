@@ -12,7 +12,7 @@ import { kTransferable, kValue, kQueueOptions } from '../symbols';
 export { ArrayTaskQueue } from './array_queue';
 export { FixedQueue } from './fixed_queue';
 
-export type TaskCallback = (err: Error, result: any) => void
+export type TaskCallback = (err: unknown, result: any, isError: boolean) => void
 export type TransferList = StructuredSerializeOptions['transfer']
 export type TransferListItem = TransferList extends Array<infer T> ? T : never
 
@@ -130,13 +130,14 @@ export class TaskInfo extends AsyncResource implements Task {
     // TODO: implement - helpful for streaming chunks of data from worker to parent
     onResponse(_result: any) {}
 
-    done (err : Error | null, result? : any) : void {
+    // Only task responses can signal success; failures may have a null reason.
+    done (err : unknown, result? : any, isError = true) : void {
       // If an abort signal was used, remove the listener from it when
       // done to make sure we do not accidentally leak. Do it first: the
       // callback publishes piscina:task:done, and a subscriber that aborts
       // the signal must not terminate the Worker's next task.
       this._abortCleaner?.();
-      this.runInAsyncScope(this.callback, null, err, result);
+      this.runInAsyncScope(this.callback, null, err, result, isError);
       this.emitDestroy(); // `TaskInfo`s are used only once.
     }
 
